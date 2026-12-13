@@ -39,6 +39,9 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      - NEXT_TELEMETRY_DISABLED=1
+      - COPILOTKIT_TELEMETRY_DISABLED=true
+      - DO_NOT_TRACK=1
       # The address the port above is published on, passed in so the app can
       # warn when it is published beyond loopback with the default PostgreSQL
       # password below.
@@ -129,6 +132,8 @@ services:
       - NET_ADMIN
     environment:
       - PORT=9000
+      - HYPERFRAMES_NO_TELEMETRY=1
+      - DO_NOT_TRACK=1
       # The standard CPU profile prefers BeginFrame but permits producer's
       # compatibility fallback (for example iframe GenUI). It still fixes one
       # producer worker, one render, and one extraction. Select low-memory to

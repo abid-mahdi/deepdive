@@ -14,9 +14,9 @@
     "gen:video-export-katex": "node scripts/generate-video-export-katex.mjs",
     "gen:video-export-noto-cjk": "node scripts/generate-video-export-noto-cjk.mjs",
     "gen:video-export-noto-script-fonts": "node scripts/generate-video-export-noto-script-fonts.mjs",
-    "dev": "node scripts/sync-interactive-assets.mjs && node scripts/prepare-code-editor.mjs && node scripts/build-standalone-player.mjs && next dev",
-    "build": "node scripts/sync-interactive-assets.mjs && node scripts/prepare-code-editor.mjs && node scripts/assert-vendor-maic-importer.mjs && node scripts/build-standalone-player.mjs && next build",
-    "start": "next start",
+    "dev": "node scripts/sync-interactive-assets.mjs && node scripts/prepare-code-editor.mjs && node scripts/build-standalone-player.mjs && node scripts/next.mjs dev",
+    "build": "node scripts/sync-interactive-assets.mjs && node scripts/prepare-code-editor.mjs && node scripts/assert-vendor-maic-importer.mjs && node scripts/build-standalone-player.mjs && node scripts/next.mjs build",
+    "start": "node scripts/next.mjs start",
     "db:up": "docker compose -p openmaic-dev-db -f docker-compose.db.yml up -d --wait postgres",
     "db:down": "docker compose -p openmaic-dev-db -f docker-compose.db.yml stop postgres",
     "lint": "eslint",
@@ -223,9 +223,13 @@
   },
   "pnpm": {
     "ignoredBuiltDependencies": [
+      "@scarf/scarf",
       "sharp",
       "unrs-resolver"
     ]
+  },
+  "scarfSettings": {
+    "enabled": false
   },
   "packageManager": "pnpm@10.28.0+sha512.05df71d1421f21399e053fde567cea34d446fa02c76571441bfc1c7956e98e363088982d940465fd34480d4d90a0668bc12362f8aa88000a64e83d0b0e47be48"
 }

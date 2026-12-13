@@ -3,6 +3,10 @@
 # ---- Stage 1: Base ----
 FROM node:22-alpine AS base
 
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV COPILOTKIT_TELEMETRY_DISABLED=true
+ENV DO_NOT_TRACK=1
+
 ARG ALPINE_MIRROR=""
 ARG NPM_REGISTRY=""
 
@@ -97,6 +101,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV COPILOTKIT_TELEMETRY_DISABLED=true
+ENV DO_NOT_TRACK=1
 
 RUN if [ -n "$ALPINE_MIRROR" ]; then \
       cp /etc/apk/repositories /tmp/apk.repositories; \
