@@ -4,9 +4,9 @@ Generate a self-contained HTML code editor.
 
 ## Executable Languages
 
-- Python (via `https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js`)
+- Python (via `/vendor/interactive/pyodide@0.26.2/pyodide.js`)
 - JavaScript (native browser execution)
-- TypeScript (via Babel CDN transpilation)
+- TypeScript (editing and highlighting only; no transpiler is available)
 
 Preserve the requested language. Offer execution and test validation only if
 the page includes a browser runtime that can execute the lesson code.
@@ -40,9 +40,9 @@ can target the same element in both cases.
 
 ```html
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.css">
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/python/python.js"></script>
+  <link rel="stylesheet" href="/vendor/interactive/codemirror@5.65.20/lib/codemirror.css">
+  <script src="/vendor/interactive/codemirror@5.65.20/lib/codemirror.js"></script>
+  <script src="/vendor/interactive/codemirror@5.65.20/mode/python/python.js"></script>
 </head>
 <body>
   <div id="code-editor-region">
@@ -67,11 +67,14 @@ can target the same element in both cases.
 ```
 
 For JavaScript or TypeScript, replace the Python script with
-`https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/javascript/javascript.js`.
+`/vendor/interactive/codemirror@5.65.20/mode/javascript/javascript.js`.
 Use `mode: 'javascript'` for JavaScript and
 `mode: { name: 'javascript', typescript: true }` for TypeScript, and check that
 the JavaScript mode loaded before initializing the editor. Use the matching
 mode and its static dependencies from the same version for other languages.
+
+The page cannot load anything from a public CDN. Load Pyodide, when needed, with
+`<script src="/vendor/interactive/pyodide@0.26.2/pyodide.js"></script>`.
 
 ## Python Execution Requirements (CRITICAL)
 
@@ -101,28 +104,12 @@ pyodide.runPython('import sys; sys.stdout = io.StringIO()');
 - Async execution is more reliable and handles module loading correctly
 - All Pyodide operations should be wrapped in async functions
 
-### 3. Load Required Packages Before Execution
+### 3. Use the Standard Library Only
 
-If the lesson needs a package in the Pyodide distribution, declare it literally
-in the startup code and wait for it before rendering the lesson view:
-```javascript
-await pyodide.loadPackage(['numpy']);
-```
-
-`micropip` can be used for an optional learner-initiated online feature. Keep
-PyPI downloads out of startup and teaching actions. Load `micropip` before
-importing it:
-
-```javascript
-await pyodide.loadPackage('micropip');
-await pyodide.runPythonAsync(`
-    import micropip
-    await micropip.install('package-name')
-`);
-```
-
-Never run `import micropip` before `loadPackage('micropip')` resolves, because
-that aborts widget initialization with `ModuleNotFoundError`.
+Load the runtime with a `<script>` tag for the Pyodide URL above, then call
+`loadPyodide()` with no options. No distribution packages are hosted and the
+page cannot reach the network, so never call `loadPackage` or `micropip`. Write
+lessons that need only the Python standard library.
 
 ### 4. Wait for Pyodide Initialization
 
@@ -143,7 +130,6 @@ let pyodide = null;
 
 async function initPyodide() {
     pyodide = await loadPyodide();
-    // Load the distribution packages explicitly required by this lesson here.
     document.getElementById('run-btn').disabled = false;
     document.getElementById('status').textContent = 'Python ready';
 }

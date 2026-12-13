@@ -267,3 +267,38 @@ describe('on-demand math', () => {
     expect(postProcessInteractiveHtml(output)).toBe(output);
   });
 });
+
+describe('hosted code widget libraries', () => {
+  it.each([
+    [
+      'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js',
+      '/vendor/interactive/pyodide@0.26.2/pyodide.js',
+    ],
+    [
+      'https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.css',
+      '/vendor/interactive/codemirror@5.65.20/lib/codemirror.css',
+    ],
+    [
+      'https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/python/python.js',
+      '/vendor/interactive/codemirror@5.65.20/mode/python/python.js',
+    ],
+    [
+      'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js',
+      '/vendor/interactive/codemirror@5.65.20/lib/codemirror.js',
+    ],
+    [
+      'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css',
+      '/vendor/interactive/codemirror@5.65.20/theme/monokai.css',
+    ],
+  ])('maps %s', (input, expected) => {
+    expect(mapInteractiveLibraryUrl(input)).toBe(expected);
+  });
+
+  it.each([
+    'https://cdn.jsdelivr.net/pyodide/v0.27.0/full/pyodide.js',
+    'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/numpy-1.26.4-cp312-cp312-pyodide_2024_0_wasm32.whl',
+    'https://cdn.jsdelivr.net/npm/codemirror@6/lib/codemirror.js',
+  ])('leaves unhosted %s alone', (input) => {
+    expect(mapInteractiveLibraryUrl(input)).toBeUndefined();
+  });
+});

@@ -70,7 +70,13 @@ export function mapInteractiveLibraryUrl(
   let name: string;
   let version: string;
   let file: string;
-  if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'unpkg.com') {
+  const pyodide =
+    url.hostname === 'cdn.jsdelivr.net' && /^\/pyodide\/v([^/]+)\/full\/(.*)$/.exec(url.pathname);
+  if (pyodide) {
+    name = 'pyodide';
+    version = pyodide[1]!;
+    file = pyodide[2]!;
+  } else if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'unpkg.com') {
     const path =
       url.hostname === 'cdn.jsdelivr.net'
         ? /^\/npm\/(.+)$/.exec(url.pathname)?.[1]
@@ -93,6 +99,11 @@ export function mapInteractiveLibraryUrl(
     if (name === 'katex' && !file.startsWith('dist/')) file = `dist/${file}`;
     if (name === 'three' && /^three(?:\.module)?(?:\.min)?\.js$/.test(file)) file = `build/${file}`;
   } else return undefined;
+  if (name === 'codemirror') {
+    // cdnjs flattens lib/ and publishes minified names; npm ships unminified files.
+    if (/^codemirror(\.min)?\.(js|css)$/.test(file)) file = `lib/${file}`;
+    file = file.replace(/\.min\.(js|css)$/, '.$1');
+  }
   const library = INTERACTIVE_LIBRARIES.find((entry) => entry.package === name);
   if (!library || !compatible(version, library.version, library.compatibility)) return undefined;
   if (!file) file = library.entry;
@@ -102,9 +113,12 @@ export function mapInteractiveLibraryUrl(
   const allowed = library.files.some(
     (entry) =>
       file === entry ||
-      ((entry === 'build' || entry === 'examples/jsm' || entry === 'dist/fonts') &&
+      (['build', 'examples/jsm', 'dist/fonts', 'mode', 'addon', 'theme'].includes(entry) &&
         file.startsWith(`${entry}/`) &&
-        (file.endsWith('.js') || /\.(woff2?|ttf)$/.test(file) || file.endsWith('/'))),
+        (file.endsWith('.js') ||
+          /\.(woff2?|ttf)$/.test(file) ||
+          (name === 'codemirror' && file.endsWith('.css')) ||
+          file.endsWith('/'))),
   );
   if (!allowed) return undefined;
   return interactiveLibraryUrl(name, file, baseUrl);

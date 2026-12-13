@@ -52,6 +52,35 @@ export const INTERACTIVE_LIBRARIES = [
     aliases: {},
     cdnjs: undefined,
   },
+  {
+    package: 'codemirror',
+    license: 'LICENSE',
+    version: '5.65.20',
+    compatibility: 'major',
+    entry: 'lib/codemirror.js',
+    files: ['lib/codemirror.js', 'lib/codemirror.css', 'mode', 'addon', 'theme'],
+    aliases: {},
+    cdnjs: 'codemirror',
+  },
+  {
+    package: 'pyodide',
+    // The npm distribution ships no license file; its manifest names the license.
+    license: 'package.json',
+    version: '0.26.2',
+    compatibility: 'minor',
+    entry: 'pyodide.js',
+    // Core runtime and standard library only: package wheels are not in the npm distribution.
+    files: [
+      'pyodide.js',
+      'pyodide.mjs',
+      'pyodide.asm.js',
+      'pyodide.asm.wasm',
+      'python_stdlib.zip',
+      'pyodide-lock.json',
+    ],
+    aliases: {},
+    cdnjs: undefined,
+  },
 ] as const;
 
 export function interactiveAssetBaseUrl(): string {
@@ -82,6 +111,10 @@ export function interactiveLibraryPrompt(): string {
         `- ${library.package} ${library.version}: ${interactiveLibraryUrl(library.package)}`,
     ),
     `- Three.js addons import-map prefix: ${interactiveLibraryUrl('three', 'examples/jsm/')}`,
+    `- CodeMirror stylesheet: ${interactiveLibraryUrl('codemirror', 'lib/codemirror.css')}`,
+    `- CodeMirror language modes prefix: ${interactiveLibraryUrl('codemirror', 'mode/')} (for example python/python.js)`,
+    'Pyodide provides the Python standard library only; loadPackage and micropip are unavailable.',
+    'Pages cannot reach the network: resources from any other URL are blocked.',
     'For Three.js use an import map with "three" and "three/addons/" set to the URLs above. Tailwind uses the v4 browser runtime, not the legacy v3 Play CDN API. The platform handles KaTeX automatically when math delimiters occur in page text; do not load or call KaTeX yourself.',
   ].join('\n');
 }
