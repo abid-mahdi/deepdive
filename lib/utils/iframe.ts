@@ -1,6 +1,7 @@
 import { mediaBridgeScript } from '@/lib/interactive/media-bridge';
 import { postProcessInteractiveHtml } from '@openmaic/generation/browser';
 import { injectIntoDocumentHead } from './html-document';
+import { widgetCspMeta } from '@/lib/interactive/widget-csp';
 import {
   withObservationResponder,
   type ObservationIdentity,
@@ -415,10 +416,16 @@ export function patchHtmlForIframe(
   ${CONTENT_FIT_BASE_CSS}
 </style>`;
 
+  // Processed documents are export inputs; each export applies its own offline policy.
+  const csp = options?.processed
+    ? ''
+    : `${widgetCspMeta(typeof window === 'undefined' ? undefined : window.location.origin)}\n`;
+
   const injection =
     '\n' +
     ERROR_CAPTURE_SHIM +
     '\n' +
+    csp +
     ELEMENT_PICKER_SHIM +
     '\n' +
     CONTENT_FIT_SHIM +
